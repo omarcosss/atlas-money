@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import './styles/theme.css';
+
+body {
+  color: var(--color-text);
+  font-family: 'Mona Sans Variable', sans-serif;
+  background-color: var(--color-background);
+}
+button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  /* Your noise texture */
+  background-image: url("/noise.png");
+  background-repeat: repeat;
+  background-size: 180px;
+
+  opacity: 0.25;
+  pointer-events: none;
+
+  /*z-index: ;*/
+}
