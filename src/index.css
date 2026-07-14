@@ -2,7 +2,7 @@
 @import './styles/theme.css';
 
 body {
-  color: var(--color-text);
+  color: var(--color-foreground);
   font-family: 'Mona Sans Variable', sans-serif;
   background-color: var(--color-background);
 }

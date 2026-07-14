@@ -9,7 +9,7 @@ export function Header() {
   
   
   return (
-    <header className="flex px-5 py-4 bg-background/80 backdrop-blur-2xl border-b border-border">
+    <header className="sticky top-0 w-full flex px-5 py-4 bg-background/80 backdrop-blur-2xl ">
       <nav className="flex w-full justify-between">
         <img src="/atlas-money-logo.svg" onClick={() => void navigate('/')} />
         <button onClick={() => void navigate('/resultado')}>Resultados</button>
