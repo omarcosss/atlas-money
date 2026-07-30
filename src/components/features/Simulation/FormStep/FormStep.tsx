@@ -24,7 +24,7 @@ export interface InputField extends BaseField {
 
 export interface NumberInputField extends BaseField {
   type: 'number';
-  inputProps?: NumberFieldProps;
+  inputProps?: NumberFieldProps & { prefix?: string };
   suffix?: string;
 }
 
@@ -73,7 +73,7 @@ export function FormStep({ title, fields, onBack, onNext, hideBackButton, hideNe
   }
 
   const handleInputChange = (name: string, value: unknown, isCurrency?: boolean) => {
-    const formattedValue = isCurrency ? currencyMask(value) : value;
+    const formattedValue = isCurrency ? currencyMask(value as string | number) : value;
     setValues((prev) => ({ ...prev, [name]: formattedValue }));
   };
   
@@ -102,7 +102,7 @@ export function FormStep({ title, fields, onBack, onNext, hideBackButton, hideNe
                 <div className="flex-1">
                   <TextField 
                     {...field.inputProps} 
-                    value={values[field.name] || ''} 
+                    value={(values[field.name] as string) || ''} 
                     onChange={(value) => {
                       const isCurrency = field.inputProps?.prefix === 'R$';
                       handleInputChange(field.name, value, isCurrency);

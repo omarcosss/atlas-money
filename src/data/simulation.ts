@@ -124,9 +124,7 @@ export const simulationFormSteps: FormStepProps[] = [
         inputProps: {
           placeholder: 'ex.: 12',
           minValue: 0,
-          inputMode: 'numeric',
           autoFocus: true,
-          enterKeyHint: 'done',
         }
       }
     ]

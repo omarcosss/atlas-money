@@ -32,7 +32,7 @@ export function ThinkingText({
 }: ThinkingTextProps) {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     if (phrases.length <= 1) return;

@@ -13,10 +13,10 @@ interface AIInsightCardProps {
   children: ReactNode;
 }
 
-const icons = {
+const icons: Partial<Record<NonNullable<AIInsightCardProps["type"]>, ReactNode>> = {
   success: <CheckSquareIcon size={32} weight="bold" />,
   warning: <WarningDiamondIcon size={32} weight="bold" />,
-} satisfies Partial<Record<AIInsightCardProps["type"], ReactNode>>;
+};
 
 export function AIInsightCard({
   title,
