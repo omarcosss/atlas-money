@@ -34,7 +34,8 @@
   }
 
   .react-aria-ProgressBar {
-    @media (prefers-color-scheme: dark) {
+    /* @media (prefers-color-scheme: dark) */
+    @media (prefers-color-scheme: dark-disabled) {
       --highlight-background: var(--gray-1600);
     }
   }

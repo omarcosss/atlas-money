@@ -103,7 +103,8 @@
 }
 
 /* dark mode colors */
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) */
+@media (prefers-color-scheme: dark-disabled) {
   :root {
     --background-color: #1b1b1b;
     --gray-50: oklch(22% 0 0);

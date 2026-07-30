@@ -47,7 +47,8 @@
       /* 3d effect */ 0 1px 0 lch(from var(--tint) 42% c h),
       /* bottom shadow */ 0 0 0 1px var(--tint-900); /* border */
 
-    @media (prefers-color-scheme: dark) {
+    /* @media (prefers-color-scheme: dark) */
+    @media (prefers-color-scheme: dark-disabled) {
       box-shadow:
         0 -1px 0 rgb(255 255 255 / 0.6),
         /* top specular highlight */ inset 0 2px 2px rgb(255 255 255 / 0.2),
