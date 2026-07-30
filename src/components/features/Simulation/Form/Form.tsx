@@ -1,9 +1,10 @@
-import { FormStep } from "./FormStep"
-import { StepProgress } from "./Progress"
-import { simulationFormSteps, type SimulationFormData } from "@/data/simulation"
 import { useState } from "react"
-import { useSimulationStorage } from "@/hooks/useSimulationStorage"
 import { useNavigate } from "react-router-dom"
+
+import { FormStep } from "@/components/features/Simulation/FormStep/FormStep"
+import { ProgressBar } from "@/components/shared/ProgressBar/ProgressBar"
+import { type SimulationFormData,simulationFormSteps } from "@/data/simulation"
+import { useSimulationStorage } from "@/hooks/useSimulationStorage"
 
 export const SimulationForm = () => {
   const navigate = useNavigate();
@@ -15,12 +16,10 @@ export const SimulationForm = () => {
   const currentStepIndex = simulationFormSteps.findIndex(s => s.id === currentStepId);
   const currentStep = simulationFormSteps[currentStepIndex];
 
-  const handleNextStep = (stepValues: Record<string, any>) => {
+  const handleNextStep = (stepValues: Record<string, unknown>) => {
     const updatedFormData = { ...formData, ...stepValues };
     setFormData(updatedFormData);
 
-    console.log(updatedFormData)
-    
     let nextId: string | undefined;
     if (typeof currentStep.nextStepId === 'function') {
       nextId = currentStep.nextStepId(updatedFormData);
@@ -34,9 +33,8 @@ export const SimulationForm = () => {
       setHistory(prev => [...prev, nextId!]);
     } else {
       // Form complete
-      saveFormData(updatedFormData)
-      console.log('Form complete', updatedFormData);
-      navigate('/resultado');
+      const id = saveFormData(updatedFormData)
+      navigate(`/resultado/${id}`);
     }
   }
 
@@ -50,7 +48,13 @@ export const SimulationForm = () => {
   
   return (
     <div>
-      <StepProgress currentStep={history.length} totalSteps={simulationFormSteps.length} />
+      <ProgressBar
+        noAnimation
+        maxValue={simulationFormSteps.length}
+        value={history.length}
+        formatOptions={{ style: "decimal" }}
+        valueLabel={`${history.length}/${simulationFormSteps.length}`}
+      />
       {currentStep && (
         <FormStep 
           key={currentStep.id} 

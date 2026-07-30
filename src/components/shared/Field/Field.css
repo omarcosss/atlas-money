@@ -1,0 +1,21 @@
+.react-aria-Label {
+  display: block;
+  font: 1rem system-ui;
+  font-weight: 500;
+  color: var(--field-text-color, #1f2937);
+  margin-bottom: 0.25rem;
+}
+
+.react-aria-Description {
+  display: block;
+  font: 0.875rem system-ui;
+  color: var(--text-color-placeholder, #6b7280);
+  margin-top: 0.25rem;
+}
+
+.react-aria-FieldError {
+  display: block;
+  font: 0.875rem system-ui;
+  color: var(--invalid-color, #ef4444);
+  margin-top: 0.25rem;
+}

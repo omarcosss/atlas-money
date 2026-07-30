@@ -1,6 +1,7 @@
-import type { FormStepProps } from "@/components/features/Simulation/FormStep";
-import { PiggyBankIcon } from "@phosphor-icons/react";
+import {PiggyBankIcon } from "@phosphor-icons/react";
 
+import type { FormStepProps } from "@/components/features/Simulation/FormStep/FormStep";
+import type { InsightData } from "@/services/aiService";
 
 export const simulationFormSteps: FormStepProps[] = [
   {
@@ -16,6 +17,9 @@ export const simulationFormSteps: FormStepProps[] = [
           placeholder: 'ex.: 5.000,00',
           prefix: 'R$',
           maxLength: 12,
+          inputMode: 'numeric',
+          autoFocus: true,
+          enterKeyHint: 'next',
         },
       },
     ],
@@ -33,6 +37,9 @@ export const simulationFormSteps: FormStepProps[] = [
           placeholder: 'ex.: 3.000,00',
           prefix: 'R$',
           maxLength: 12,
+          inputMode: 'numeric',
+          autoFocus: true,
+          enterKeyHint: 'next',
         },
       },
     ],
@@ -41,24 +48,28 @@ export const simulationFormSteps: FormStepProps[] = [
     id: 'loans',
     icon: PiggyBankIcon,
     title: 'Você tem atualmente algum valor comprometido com parcelas ou empréstimos?',
+    hideNextButton: (values) => values.hasLoans !== 'yes',
     fields: [
       {
         type: 'buttons',
         name: 'hasLoans',
         options: [
-          { label: 'Sim', value: 'yes' },
-          { label: 'Não', value: 'no' }
+          { label: 'Sim', value: 'yes', action: 'toggle' },
+          { label: 'Não', value: 'no', action: 'next' }
         ]
       },
       {
         type: 'input',
         name: 'loanAmount',
-        label: ' ',
+        label: 'Valor total das parcelas ou empréstimos:',
         showIf: (values) => values.hasLoans === 'yes',
         inputProps: {
           placeholder: 'ex.: 500,00',
           prefix: 'R$',
           maxLength: 12,
+          inputMode: 'numeric',
+          autoFocus: true,
+          enterKeyHint: 'next',
         },
       }
     ]
@@ -69,24 +80,13 @@ export const simulationFormSteps: FormStepProps[] = [
     title: 'Qual é o objetivo que você deseja alcançar?',
     fields: [
       {
-        type: 'radio',
-        name: 'goalType',
-        options: [
-          { label: 'Personalizar', value: 'custom' },
-          { label: 'Viagem', value: 'travel' },
-          { label: 'Casa', value: 'house' },
-          { label: 'Carro', value: 'car' },
-          { label: 'Educação', value: 'education' },
-          { label: 'Emergências', value: 'emergencies' },
-        ]
-      },
-      {
         type: 'input',
-        name: 'customGoalTitle',
+        name: 'goalTitle',
         label: 'Digite um título para o objetivo',
-        showIf: (values) => values.goalType === 'custom',
         inputProps: {
           placeholder: 'ex.: Comprar um computador',
+          autoFocus: true,
+          enterKeyHint: 'next',
         }
       }
     ]
@@ -104,6 +104,9 @@ export const simulationFormSteps: FormStepProps[] = [
           placeholder: 'ex.: 10.000,00',
           prefix: 'R$',
           maxLength: 12,
+          inputMode: 'numeric',
+          autoFocus: true,
+          enterKeyHint: 'next',
         }
       }
     ]
@@ -114,13 +117,16 @@ export const simulationFormSteps: FormStepProps[] = [
     title: 'Em quantos meses você planeja atingir esse objetivo?',
     fields: [
       {
-        type: 'input',
+        type: 'number',
         name: 'goalTime',
         label: ' ',
         suffix: 'meses',
         inputProps: {
           placeholder: 'ex.: 12',
-          type: 'number',
+          minValue: 0,
+          inputMode: 'numeric',
+          autoFocus: true,
+          enterKeyHint: 'done',
         }
       }
     ]
@@ -132,8 +138,18 @@ export interface SimulationFormData {
   expenses: string;
   hasLoans: 'yes' | 'no';
   loanAmount?: string;
-  goalType: 'custom' | 'travel' | 'house' | 'car' | 'education' | 'emergencies';
-  customGoalTitle?: string;
+  goalTitle: string;
   goalCost: string;
   goalTime: string;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'model';
+  text: string;
+}
+
+export type SimulationRecord = SimulationFormData & {
+  id: string
+  insight?: InsightData
+  chatHistory?: ChatMessage[]
 }

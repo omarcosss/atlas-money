@@ -1,18 +1,68 @@
-import type { SimulationFormData } from "@/data/simulation"
+import type { ChatMessage,SimulationFormData, SimulationRecord } from "@/data/simulation"
 
 const LOCAL_STORAGE_KEY = 'simulation-data'
 
 export const useSimulationStorage = () => {
   const saveFormData = (formData: SimulationFormData) => {
+    const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+    const record: SimulationRecord = { ...formData, id, chatHistory: [] }
+    
     const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
     const savedData = storage
-      ? (JSON.parse(storage) as SimulationFormData[])
+      ? (JSON.parse(storage) as SimulationRecord[])
       : []
 
     localStorage.setItem(
       LOCAL_STORAGE_KEY,
-      JSON.stringify([...savedData, formData])
+      JSON.stringify([...savedData, record])
     )
+
+    return id 
   }
-  return {saveFormData}
+
+  const getFormData = (id: string) => {
+    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
+    if (!storage) {
+      return null
+    }
+
+    const savedData = JSON.parse(storage) as SimulationRecord[]
+    return savedData.find((record) => record.id === id) || null
+  }
+
+  const updateSimulation = (id: string, data: SimulationRecord) => {
+    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
+    const savedData = storage ? (JSON.parse(storage) as SimulationRecord[]) : []
+
+    const updated = savedData.map((record) => 
+      record.id === id ? { ...data } : record,
+    )
+
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated))
+  }
+  const getAllSimulations = () => {
+    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
+    if (!storage) {
+      return []
+    }
+    return JSON.parse(storage) as SimulationRecord[]
+  }
+
+  const deleteSimulation = (id: string) => {
+    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
+    if (!storage) return
+    
+    const savedData = JSON.parse(storage) as SimulationRecord[]
+    const updated = savedData.filter((record) => record.id !== id)
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated))
+  }
+
+  const updateChatHistory = (id: string, chatHistory: ChatMessage[]) => {
+    const simulation = getFormData(id)
+    if (simulation) {
+      updateSimulation(id, { ...simulation, chatHistory })
+    }
+  }
+  
+  return {saveFormData, getFormData, updateSimulation, getAllSimulations, deleteSimulation, updateChatHistory}
 }

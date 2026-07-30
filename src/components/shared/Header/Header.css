@@ -1,0 +1,24 @@
+@import '../../../styles/RAtheme.css';
+@import '../../../styles/utilities.css';
+
+.main-header {
+  --tint: var(--gray);
+  --button-color: var(--tint);
+  --button-background: oklch(from var(--button-color) var(--lightness-100) var(--chroma-100) h);
+  --button-gradient: oklch(from var(--button-color) var(--lightness-200) var(--chroma-200) h);
+  --button-border: oklch(from var(--button-color) var(--lightness-300) var(--chroma-300) h);
+  --button-highlight: rgb(255 255 255 / 0.8);
+  --button-shadow: oklch(from var(--button-color) var(--lightness-400) var(--chroma-400) h);
+  --button-border-size: 1px;
+  --button-text: oklch(from var(--button-color) var(--lightness-1400) var(--chroma-1400) h);
+  --button-gradient-size: 8px;
+  background: color-mix(in oklab, var(--button-background) 70%, transparent);
+  color: var(--button-text);
+  box-shadow:
+    inset 0 -1px 0 var(--button-shadow),
+    /* bottom shadow */ inset 0 0 0 var(--button-border-size) var(--button-border),
+    /* border */ inset 0px calc(var(--button-border-size) + 1px) 0px var(--button-highlight),
+    /* top specular highlight */ inset 0px calc(-1 * var(--button-gradient-size))
+      var(--button-gradient-size) -2px var(--button-gradient); /* inner gradient */
+  backdrop-filter: blur(5px);
+}

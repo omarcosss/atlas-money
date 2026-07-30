@@ -1,0 +1,49 @@
+@import '../../../styles/RAtheme.css';
+@import '../../../styles/utilities.css';
+
+.react-aria-TextField {
+  display: flex;
+  flex-direction: column;
+}
+
+.react-aria-Input,
+.react-aria-TextArea {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  font: 1rem system-ui;
+  color: #1f2937;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.react-aria-Input::placeholder,
+.react-aria-TextArea::placeholder {
+  color: #9ca3af;
+}
+
+.react-aria-Input[data-focused],
+.react-aria-TextArea[data-focused] {
+  outline: 2px solid #3270E2;
+  outline-offset: -1px;
+}
+
+.react-aria-Input[data-disabled],
+.react-aria-TextArea[data-disabled] {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.react-aria-Input[data-disabled]::placeholder,
+.react-aria-TextArea[data-disabled]::placeholder {
+  color: #9ca3af;
+}
+
+.react-aria-TextArea {
+  min-height: 64px;
+  padding: 0.5rem 0.75rem;
+}
