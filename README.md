@@ -2,6 +2,8 @@
 
 Bem-vindo ao **Atlas Money**, o seu simulador de planejamento financeiro inteligente!
 
+🌐 **Veja o projeto online:** [atlasmoney.marcosc.dev](https://atlasmoney.marcosc.dev)
+
 > **Nota:** Este projeto é uma variante do projeto original "Planej.ai", construído com o objetivo de criar um **Educador Financeiro Inteligente** como parte do curso **"Santander 2026 - AI React Front-end"**.
 
 ## 🚀 O que o projeto faz
