@@ -3,7 +3,7 @@ import { type PropsWithChildren,useEffect, useState } from "react";
 import { type Theme, ThemeContext } from "./ThemeContext";
 
 export function ThemeProvider({children}: PropsWithChildren) {
-  const [theme, setTheme] = useState<Theme>('light')
+  const [theme] = useState<Theme>('light')
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)

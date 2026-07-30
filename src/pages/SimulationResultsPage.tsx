@@ -22,11 +22,11 @@ type FeasibilityStatus = "viable" | "needs_adjustment" | "unviable";
 
 const STATUS_MAP: Record<
   FeasibilityStatus,
-  { label: string; value: string; color: string }
+  { value: string }
 > = {
-  viable: { label: "Viável", value: "Bom", color: "text-teal-600" },
-  needs_adjustment: { label: "Atenção", value: "Médio", color: "text-yellow-600" },
-  unviable: { label: "Inviável", value: "Crítico", color: "text-red-600" },
+  viable: { value: "Bom" },
+  needs_adjustment: { value: "Médio" },
+  unviable: { value: "Crítico" },
 };
 
 function getStatusBadge(status?: FeasibilityStatus) {
@@ -180,12 +180,6 @@ export function SimulationResultsPage() {
               </h1>
 
               <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className={`text-sm font-semibold ${badge.color}`}>{badge.label}</span>
-                  <span className="text-xs text-gray-400">
-                    {insight ? `Pontuação ${score}/100` : "Pontuação -/100"}
-                  </span>
-                </div>
                 <Meter
                   label={badge.value}
                   value={score}
