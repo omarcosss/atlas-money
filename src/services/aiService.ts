@@ -6,6 +6,10 @@ interface GeminiResponse {
       parts: { text: string }[]
     }
   }[]
+  error?: {
+    message?: string
+    status?: string
+  }
 }
 
 export interface InsightData {
@@ -32,27 +36,64 @@ export interface InsightData {
 }
 
 const API_KEY = String(import.meta.env.VITE_GEMINI_API_KEY)
-const MODEL_NAME = "gemini-flash-latest"
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`
+// Tried in order: when a model is overloaded (503) or rate-limited, fall back to the next one.
+const MODEL_NAMES = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+const geminiUrl = (model: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
-const callGeminiAPI = async (prompt: string) => {
-  const response = await fetch(GEMINI_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-    }),
-  })
+const MAX_RETRIES = 2
+const RETRYABLE_STATUSES = [429, 500, 502, 503, 504]
 
-  if (!response.ok) {
-    throw new Error(`Erro na requisição: ${response.status}`)
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const callModel = async (model: string, body: object) => {
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await fetch(geminiUrl(model), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+      body: JSON.stringify(body),
+    })
+
+    if (response.ok) {
+      return (await response.json()) as GeminiResponse
+    }
+
+    const errorBody = (await response.json().catch(() => null)) as GeminiResponse | null
+    const message = errorBody?.error?.message
+    const retryable = RETRYABLE_STATUSES.includes(response.status)
+
+    if (retryable && attempt < MAX_RETRIES) {
+      const retryAfter = Number(response.headers.get("Retry-After"))
+      const backoff = Math.min(1000 * 2 ** attempt, 8000)
+      await wait(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : backoff)
+      continue
+    }
+
+    const error = new Error(
+      `Gemini API request failed (${model}, ${response.status})${message ? `: ${message}` : ""}`,
+    ) as Error & { retryable?: boolean }
+    error.retryable = retryable
+    throw error
   }
+}
 
-  return (await response.json()) as GeminiResponse
+const callGeminiAPI = async (body: object) => {
+  let lastError: unknown
+  for (const model of MODEL_NAMES) {
+    try {
+      return await callModel(model, body)
+    } catch (error) {
+      lastError = error
+      if (!(error as { retryable?: boolean }).retryable) throw error
+    }
+  }
+  throw lastError
 }
 
 export const getInsight = async (prompt: string): Promise<InsightData> => {
-  const response = await callGeminiAPI(prompt);
+  const response = await callGeminiAPI({
+    contents: [{ parts: [{ text: prompt }] }],
+  });
   const text = response.candidates[0].content.parts[0].text;
   const cleanText = text.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();
   return JSON.parse(cleanText) as InsightData;
@@ -90,17 +131,7 @@ Responda diretamente à última mensagem considerando todo o contexto da simula�
     contents,
   };
 
-  const response = await fetch(GEMINI_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Erro na requisição: ${response.status}`);
-  }
-
-  const json = await response.json() as GeminiResponse;
+  const json = await callGeminiAPI(body);
   
   if (json.candidates && json.candidates.length > 0) {
     return json.candidates[0].content.parts[0].text;
